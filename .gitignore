@@ -1,0 +1,11 @@
+.venv/
+.vercel/
+__pycache__/
+*.py[cod]
+runtime/
+.pytest_cache/
+node_modules/
+*.log
+
+.vercel
+.env*.local
