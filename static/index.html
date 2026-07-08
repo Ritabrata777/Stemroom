@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Separate a song into vocals, drums, bass, guitar, piano, and other stems."
+    />
+    <title>Stemroom — AI Instrument Splitter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Stemroom home">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span>STEMROOM</span>
+        </a>
+        <div class="engine-status" id="engineStatus">
+          <span class="status-dot"></span>
+          <span>Checking engine</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="workspace" aria-labelledby="pageTitle">
+          <div class="intro">
+            <p class="eyebrow">AI AUDIO SEPARATION</p>
+            <h1 id="pageTitle">Pull every part<br />into its own channel.</h1>
+            <div class="stem-legend" aria-label="Available stems">
+              <span><i class="swatch vocals"></i>Vocals</span>
+              <span><i class="swatch drums"></i>Drums</span>
+              <span><i class="swatch bass"></i>Bass</span>
+              <span><i class="swatch guitar"></i>Guitar</span>
+              <span><i class="swatch piano"></i>Piano</span>
+              <span><i class="swatch other"></i>Other</span>
+            </div>
+          </div>
+
+          <div class="workbench">
+            <section class="upload-panel" aria-label="Upload audio">
+              <div class="panel-heading">
+                <span class="step-number">01</span>
+                <div>
+                  <p class="panel-kicker">SOURCE TRACK</p>
+                  <h2>Choose your song</h2>
+                </div>
+              </div>
+
+              <button class="drop-zone" id="dropZone" type="button">
+                <span class="upload-icon" data-lucide="upload-cloud"></span>
+                <strong id="dropTitle">Drop audio here</strong>
+                <span id="dropSubtitle">or choose a file</span>
+                <small>MP3, WAV, FLAC, M4A · MAX 500 MB</small>
+              </button>
+              <input
+                id="fileInput"
+                type="file"
+                accept=".mp3,.wav,.flac,.m4a,.aac,.aiff,.ogg,.opus,.wma,audio/*"
+                hidden
+              />
+
+              <div class="selected-file" id="selectedFile" hidden>
+                <div class="file-icon"><span data-lucide="music-2"></span></div>
+                <div class="file-copy">
+                  <strong id="fileName"></strong>
+                  <span id="fileMeta"></span>
+                </div>
+                <button class="icon-button" id="removeFile" type="button" title="Remove file">
+                  <span data-lucide="x"></span>
+                </button>
+              </div>
+
+              <button class="primary-button" id="splitButton" type="button" disabled>
+                <span data-lucide="audio-lines"></span>
+                <span>Split into stems</span>
+              </button>
+
+              <p class="guitar-note">
+                Guitar includes acoustic, electric, rhythm, and lead parts in one stem.
+              </p>
+            </section>
+
+            <section class="results-panel" aria-label="Separated stems">
+              <div class="panel-heading">
+                <span class="step-number">02</span>
+                <div>
+                  <p class="panel-kicker">MIXER OUTPUT</p>
+                  <h2>Your channels</h2>
+                </div>
+                <a class="download-all" id="downloadAll" href="#" hidden>
+                  <span data-lucide="archive"></span>
+                  <span>Download all</span>
+                </a>
+              </div>
+
+              <div class="empty-state" id="emptyState">
+                <div class="empty-wave" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <strong>Channels appear here</strong>
+                <span>Six clean WAV stems, ready to preview and download.</span>
+              </div>
+
+              <div class="processing-state" id="processingState" hidden>
+                <div class="record-spinner">
+                  <span data-lucide="disc-3"></span>
+                </div>
+                <div class="processing-copy">
+                  <p id="processingLabel">Uploading track</p>
+                  <strong id="processingDetail">Preparing your audio</strong>
+                </div>
+                <div class="progress-track">
+                  <span id="progressFill"></span>
+                </div>
+                <span class="progress-number" id="progressNumber">0%</span>
+              </div>
+
+              <div class="error-state" id="errorState" hidden>
+                <span class="error-icon" data-lucide="circle-alert"></span>
+                <div>
+                  <strong>Separation stopped</strong>
+                  <p id="errorMessage"></p>
+                </div>
+                <button class="secondary-button" id="tryAgain" type="button">
+                  Try again
+                </button>
+              </div>
+
+              <div class="stem-list" id="stemList" hidden></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <template id="stemTemplate">
+      <article class="stem-row">
+        <div class="stem-identity">
+          <span class="stem-number"></span>
+          <span class="stem-swatch"></span>
+          <span class="stem-title">
+            <strong class="stem-name"></strong>
+            <small class="stem-detection"></small>
+          </span>
+        </div>
+        <audio class="stem-audio" controls preload="metadata"></audio>
+        <a class="icon-button stem-download" title="Download WAV">
+          <span data-lucide="download"></span>
+        </a>
+      </article>
+    </template>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
