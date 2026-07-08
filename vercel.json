@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "static",
+  "functions": {
+    "api/process.py": {
+      "maxDuration": 300,
+      "memory": 2048,
+      "includeFiles": "{app.py,demucs_worker.py,static/**,model-cache/**,bin/linux/**}"
+    }
+  }
+}
